@@ -2,29 +2,26 @@ import { NewTaskForm } from './components/NewTaskForm/NewTaskForm';
 import { TaskList } from './components/TaskList/TaskList';
 import { Footer } from './components/Footer/Footer';
 
-const tasks = [
-  {
-    id: 1,
-    text: 'Completed task',
-    completed: true,
-    editing: false,
-    createdAt: new Date(),
-  },
-  {
-    id: 2,
-    text: 'Editing task',
-    completed: false,
-    editing: true,
-    createdAt: new Date(),
-  },
-  {
-    id: 3,
-    text: 'Active task',
-    completed: false,
-    editing: false,
-    createdAt: new Date(),
-  },
-];
+const completedTask = {
+  text: 'Completed task',
+  completed: true,
+  editing: false,
+  createdAt: new Date(),
+};
+
+const editingTask = {
+  text: 'Editing task',
+  completed: false,
+  editing: true,
+  createdAt: new Date(),
+};
+
+const activeTask = {
+  text: 'Active task',
+  completed: false,
+  editing: false,
+  createdAt: new Date(),
+};
 
 function App() {
   return (
@@ -32,7 +29,12 @@ function App() {
       <NewTaskForm />
 
       <section className="main">
-        <TaskList tasks={tasks} />
+        <TaskList
+          completedTask={completedTask}
+          editingTask={editingTask}
+          activeTask={activeTask}
+        />
+
         <Footer />
       </section>
     </section>
