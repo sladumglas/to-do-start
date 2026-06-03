@@ -1,9 +1,9 @@
 import { TasksFilter } from '../TasksFilter/TasksFilter';
 
-export function Footer({ activeTasksCount }) {
+export function Footer() {
   return (
     <footer className="footer">
-      <span className="todo-count">{activeTasksCount} items left</span>
+      <span className="todo-count">1 items left</span>
 
       <TasksFilter />
 

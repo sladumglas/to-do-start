@@ -1,19 +1,6 @@
-import { useState } from 'react';
 import { format } from 'date-fns';
 
-export function Task({
-  id,
-  text,
-  completed,
-  editing,
-  createdAt,
-  onToggleTask,
-  onDeleteTask,
-  onStartEditing,
-  onUpdateTask,
-}) {
-  const [editedText, setEditedText] = useState(text);
-
+export function Task({ text, completed, editing, createdAt }) {
   let taskClassName = '';
 
   if (completed) {
@@ -24,49 +11,24 @@ export function Task({
     taskClassName = 'editing';
   }
 
-  function handleKeyDown(event) {
-    if (event.key === 'Enter') {
-      onUpdateTask(id, editedText);
-    }
-  }
-
   return (
     <li className={taskClassName}>
       <div className="view">
-        <input
-          className="toggle"
-          type="checkbox"
-          checked={completed}
-          onChange={() => onToggleTask(id)}
-        />
+        <input className="toggle" type="checkbox" defaultChecked={completed} />
 
         <label>
           <span className="description">{text}</span>
-
           <span className="created">
             created {format(createdAt, 'HH:mm')}
           </span>
         </label>
 
-        <button
-          className="icon icon-edit"
-          onClick={() => onStartEditing(id)}
-        ></button>
-
-        <button
-          className="icon icon-destroy"
-          onClick={() => onDeleteTask(id)}
-        ></button>
+        <button className="icon icon-edit"></button>
+        <button className="icon icon-destroy"></button>
       </div>
 
       {editing && (
-        <input
-          type="text"
-          className="edit"
-          value={editedText}
-          onChange={(event) => setEditedText(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
+        <input type="text" className="edit" defaultValue={text} />
       )}
     </li>
   );
