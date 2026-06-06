@@ -1,28 +1,32 @@
 import { Task } from '../Task/Task';
 
-export function TaskList({ completedTask, editingTask, activeTask }) {
-  return (
-    <ul className="todo-list">
-      <Task
-        text={completedTask.text}
-        completed={completedTask.completed}
-        editing={completedTask.editing}
-        createdAt={completedTask.createdAt}
-      />
+export function TaskList({
+  tasks,
+  deleteTask,
+  toggleTask,
+  startEditTask,
+  saveTask,
+}) {
+  const taskElements = [];
 
-      <Task
-        text={editingTask.text}
-        completed={editingTask.completed}
-        editing={editingTask.editing}
-        createdAt={editingTask.createdAt}
-      />
+  for (let i = 0; i < tasks.length; i++) {
+    const task = tasks[i];
 
+    taskElements.push(
       <Task
-        text={activeTask.text}
-        completed={activeTask.completed}
-        editing={activeTask.editing}
-        createdAt={activeTask.createdAt}
+        key={task.id}
+        id={task.id}
+        text={task.text}
+        completed={task.completed}
+        editing={task.editing}
+        createdAt={task.createdAt}
+        deleteTask={deleteTask}
+        toggleTask={toggleTask}
+        startEditTask={startEditTask}
+        saveTask={saveTask}
       />
-    </ul>
-  );
+    );
+  }
+
+  return <ul className="todo-list">{taskElements}</ul>;
 }
