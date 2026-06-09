@@ -1,33 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { NewTaskForm } from './components/NewTaskForm/NewTaskForm';
 import { TaskList } from './components/TaskList/TaskList';
 import { Footer } from './components/Footer/Footer';
 
 function App() {
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      text: 'Completed task',
-      completed: true,
-      editing: false,
-      createdAt: new Date(),
-    },
-    {
-      id: 2,
-      text: 'Editing task',
-      completed: false,
-      editing: true,
-      createdAt: new Date(),
-    },
-    {
-      id: 3,
-      text: 'Active task',
-      completed: false,
-      editing: false,
-      createdAt: new Date(),
-    },
-  ]);
+  const [tasks, setTasks] = useState([]);
+  const [filter, setFilter] = useState('all');
+
+  useEffect(function () {
+    fetch('https://jsonplaceholder.typicode.com/todos')
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (todos) {
+        const newTasks = [];
+
+        for (let i = 0; i < todos.length; i++) {
+          const todo = todos[i];
+
+          newTasks.push({
+            id: todo.id,
+            text: todo.title,
+            completed: todo.completed,
+            editing: false,
+            createdAt: new Date(),
+          });
+        }
+
+        setTasks(newTasks);
+      });
+  }, []);
 
   function addTask(text) {
     const newTask = {
@@ -68,15 +71,13 @@ function App() {
       const task = tasks[i];
 
       if (task.id === id) {
-        const newTask = {
+        newTasks.push({
           id: task.id,
           text: task.text,
           completed: !task.completed,
           editing: task.editing,
           createdAt: task.createdAt,
-        };
-
-        newTasks.push(newTask);
+        });
       } else {
         newTasks.push(task);
       }
@@ -92,15 +93,13 @@ function App() {
       const task = tasks[i];
 
       if (task.id === id) {
-        const newTask = {
+        newTasks.push({
           id: task.id,
           text: task.text,
           completed: task.completed,
           editing: true,
           createdAt: task.createdAt,
-        };
-
-        newTasks.push(newTask);
+        });
       } else {
         newTasks.push(task);
       }
@@ -116,15 +115,13 @@ function App() {
       const task = tasks[i];
 
       if (task.id === id) {
-        const newTask = {
+        newTasks.push({
           id: task.id,
           text: newText,
           completed: task.completed,
           editing: false,
           createdAt: task.createdAt,
-        };
-
-        newTasks.push(newTask);
+        });
       } else {
         newTasks.push(task);
       }
@@ -133,20 +130,71 @@ function App() {
     setTasks(newTasks);
   }
 
+  function changeFilter(newFilter) {
+    setFilter(newFilter);
+  }
+
+  function clearCompleted() {
+    const newTasks = [];
+
+    for (let i = 0; i < tasks.length; i++) {
+      if (tasks[i].completed === false) {
+        newTasks.push(tasks[i]);
+      }
+    }
+
+    setTasks(newTasks);
+  }
+
+  const visibleTasks = [];
+
+  for (let i = 0; i < tasks.length; i++) {
+    const task = tasks[i];
+
+    if (filter === 'all') {
+      visibleTasks.push(task);
+    }
+
+    if (filter === 'active') {
+      if (task.completed === false) {
+        visibleTasks.push(task);
+      }
+    }
+
+    if (filter === 'completed') {
+      if (task.completed === true) {
+        visibleTasks.push(task);
+      }
+    }
+  }
+
+  let activeTasksCount = 0;
+
+  for (let i = 0; i < tasks.length; i++) {
+    if (tasks[i].completed === false) {
+      activeTasksCount = activeTasksCount + 1;
+    }
+  }
+
   return (
     <section className="todoapp">
       <NewTaskForm addTask={addTask} />
 
       <section className="main">
         <TaskList
-          tasks={tasks}
+          tasks={visibleTasks}
           deleteTask={deleteTask}
           toggleTask={toggleTask}
           startEditTask={startEditTask}
           saveTask={saveTask}
         />
 
-        <Footer tasks={tasks} />
+        <Footer
+          activeTasksCount={activeTasksCount}
+          filter={filter}
+          changeFilter={changeFilter}
+          clearCompleted={clearCompleted}
+        />
       </section>
     </section>
   );

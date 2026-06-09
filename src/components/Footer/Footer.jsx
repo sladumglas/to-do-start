@@ -1,21 +1,20 @@
 import { TasksFilter } from '../TasksFilter/TasksFilter';
 
-export function Footer({ tasks }) {
-  let activeTasksCount = 0;
-
-  for (let i = 0; i < tasks.length; i++) {
-    if (tasks[i].completed === false) {
-      activeTasksCount = activeTasksCount + 1;
-    }
-  }
-
+export function Footer({
+  activeTasksCount,
+  filter,
+  changeFilter,
+  clearCompleted,
+}) {
   return (
     <footer className="footer">
       <span className="todo-count">{activeTasksCount} items left</span>
 
-      <TasksFilter />
+      <TasksFilter filter={filter} changeFilter={changeFilter} />
 
-      <button className="clear-completed">Clear completed</button>
+      <button className="clear-completed" onClick={clearCompleted}>
+        Clear completed
+      </button>
     </footer>
   );
 }
