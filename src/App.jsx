@@ -1,179 +1,78 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { NewTaskForm } from './components/NewTaskForm/NewTaskForm';
 import { TaskList } from './components/TaskList/TaskList';
 import { Footer } from './components/Footer/Footer';
 
 function App() {
-  const [tasks, setTasks] = useState([]);
-  const [filter, setFilter] = useState('all');
-
-  useEffect(function () {
-    fetch('https://jsonplaceholder.typicode.com/todos')
-      .then(function (response) {
-        return response.json();
-      })
-      .then(function (todos) {
-        const newTasks = [];
-
-        for (let i = 0; i < todos.length; i++) {
-          const todo = todos[i];
-
-          newTasks.push({
-            id: todo.id,
-            text: todo.title,
-            completed: todo.completed,
-            editing: false,
-            createdAt: new Date(),
-          });
-        }
-
-        setTasks(newTasks);
-      });
-  }, []);
+  const [tasks, setTasks] = useState([
+    {
+      id: 1,
+      text: 'Completed task',
+      completed: true,
+      createdAt: new Date(),
+    },
+    {
+      id: 2,
+      text: 'Active task',
+      completed: false,
+      createdAt: new Date(),
+    },
+    {
+      id: 3,
+      text: 'Another active task',
+      completed: false,
+      createdAt: new Date(),
+    },
+  ]);
 
   function addTask(text) {
     const newTask = {
       id: Date.now(),
       text: text,
       completed: false,
-      editing: false,
       createdAt: new Date(),
     };
 
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      newTasks.push(tasks[i]);
-    }
-
-    newTasks.push(newTask);
-
-    setTasks(newTasks);
+    setTasks([...tasks, newTask]);
   }
 
   function deleteTask(id) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      if (tasks[i].id !== id) {
-        newTasks.push(tasks[i]);
-      }
-    }
+    const newTasks = tasks.filter(function (task) {
+      return task.id !== id;
+    });
 
     setTasks(newTasks);
   }
 
   function toggleTask(id) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      const task = tasks[i];
-
+    const newTasks = tasks.map(function (task) {
       if (task.id === id) {
-        newTasks.push({
-          id: task.id,
-          text: task.text,
+        return {
+          ...task,
           completed: !task.completed,
-          editing: task.editing,
-          createdAt: task.createdAt,
-        });
-      } else {
-        newTasks.push(task);
+        };
       }
-    }
 
-    setTasks(newTasks);
-  }
-
-  function startEditTask(id) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      const task = tasks[i];
-
-      if (task.id === id) {
-        newTasks.push({
-          id: task.id,
-          text: task.text,
-          completed: task.completed,
-          editing: true,
-          createdAt: task.createdAt,
-        });
-      } else {
-        newTasks.push(task);
-      }
-    }
+      return task;
+    });
 
     setTasks(newTasks);
   }
 
   function saveTask(id, newText) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      const task = tasks[i];
-
+    const newTasks = tasks.map(function (task) {
       if (task.id === id) {
-        newTasks.push({
-          id: task.id,
+        return {
+          ...task,
           text: newText,
-          completed: task.completed,
-          editing: false,
-          createdAt: task.createdAt,
-        });
-      } else {
-        newTasks.push(task);
+        };
       }
-    }
+
+      return task;
+    });
 
     setTasks(newTasks);
-  }
-
-  function changeFilter(newFilter) {
-    setFilter(newFilter);
-  }
-
-  function clearCompleted() {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      if (tasks[i].completed === false) {
-        newTasks.push(tasks[i]);
-      }
-    }
-
-    setTasks(newTasks);
-  }
-
-  const visibleTasks = [];
-
-  for (let i = 0; i < tasks.length; i++) {
-    const task = tasks[i];
-
-    if (filter === 'all') {
-      visibleTasks.push(task);
-    }
-
-    if (filter === 'active') {
-      if (task.completed === false) {
-        visibleTasks.push(task);
-      }
-    }
-
-    if (filter === 'completed') {
-      if (task.completed === true) {
-        visibleTasks.push(task);
-      }
-    }
-  }
-
-  let activeTasksCount = 0;
-
-  for (let i = 0; i < tasks.length; i++) {
-    if (tasks[i].completed === false) {
-      activeTasksCount = activeTasksCount + 1;
-    }
   }
 
   return (
@@ -182,19 +81,13 @@ function App() {
 
       <section className="main">
         <TaskList
-          tasks={visibleTasks}
+          tasks={tasks}
           deleteTask={deleteTask}
           toggleTask={toggleTask}
-          startEditTask={startEditTask}
           saveTask={saveTask}
         />
 
-        <Footer
-          activeTasksCount={activeTasksCount}
-          filter={filter}
-          changeFilter={changeFilter}
-          clearCompleted={clearCompleted}
-        />
+        <Footer tasks={tasks} />
       </section>
     </section>
   );

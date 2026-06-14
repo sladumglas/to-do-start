@@ -1,48 +1,29 @@
 export function TasksFilter({ filter, changeFilter }) {
-  let allClassName = '';
-  let activeClassName = '';
-  let completedClassName = '';
-
-  if (filter === 'all') {
-    allClassName = 'selected';
-  }
-
-  if (filter === 'active') {
-    activeClassName = 'selected';
-  }
-
-  if (filter === 'completed') {
-    completedClassName = 'selected';
-  }
-
-  function showAll() {
-    changeFilter('all');
-  }
-
-  function showActive() {
-    changeFilter('active');
-  }
-
-  function showCompleted() {
-    changeFilter('completed');
-  }
-
   return (
     <ul className="filters">
       <li>
-        <button className={allClassName} onClick={showAll}>
+        <button
+          className={filter === 'all' ? 'selected' : ''}
+          onClick={() => changeFilter('all')}
+        >
           All
         </button>
       </li>
 
       <li>
-        <button className={activeClassName} onClick={showActive}>
+        <button
+          className={filter === 'active' ? 'selected' : ''}
+          onClick={() => changeFilter('active')}
+        >
           Active
         </button>
       </li>
 
       <li>
-        <button className={completedClassName} onClick={showCompleted}>
+        <button
+          className={filter === 'completed' ? 'selected' : ''}
+          onClick={() => changeFilter('completed')}
+        >
           Completed
         </button>
       </li>
