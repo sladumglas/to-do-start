@@ -1,30 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { NewTaskForm } from './components/NewTaskForm/NewTaskForm';
 import { TaskList } from './components/TaskList/TaskList';
 import { Footer } from './components/Footer/Footer';
 
 function App() {
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      text: 'Completed task',
-      completed: true,
-      createdAt: new Date(),
-    },
-    {
-      id: 2,
-      text: 'Active task',
-      completed: false,
-      createdAt: new Date(),
-    },
-    {
-      id: 3,
-      text: 'Another active task',
-      completed: false,
-      createdAt: new Date(),
-    },
-  ]);
+  const [tasks, setTasks] = useState([]);
+  const [filter, setFilter] = useState('all');
+
+  useEffect(function () {
+    fetch('https://jsonplaceholder.typicode.com/todos')
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (todos) {
+        const newTasks = todos.map(function (todo) {
+          return {
+            id: todo.id,
+            text: todo.title,
+            completed: todo.completed,
+            createdAt: new Date(),
+          };
+        });
+
+        setTasks(newTasks);
+      });
+  }, []);
 
   function addTask(text) {
     const newTask = {
@@ -75,19 +76,52 @@ function App() {
     setTasks(newTasks);
   }
 
+  function changeFilter(newFilter) {
+    setFilter(newFilter);
+  }
+
+  function clearCompleted() {
+    const newTasks = tasks.filter(function (task) {
+      return task.completed === false;
+    });
+
+    setTasks(newTasks);
+  }
+
+  const visibleTasks = tasks.filter(function (task) {
+    if (filter === 'active') {
+      return task.completed === false;
+    }
+
+    if (filter === 'completed') {
+      return task.completed === true;
+    }
+
+    return true;
+  });
+
+  const activeTasks = tasks.filter(function (task) {
+    return task.completed === false;
+  });
+
   return (
     <section className="todoapp">
       <NewTaskForm addTask={addTask} />
 
       <section className="main">
         <TaskList
-          tasks={tasks}
+          tasks={visibleTasks}
           deleteTask={deleteTask}
           toggleTask={toggleTask}
           saveTask={saveTask}
         />
 
-        <Footer tasks={tasks} />
+        <Footer
+          activeTasksCount={activeTasks.length}
+          filter={filter}
+          changeFilter={changeFilter}
+          clearCompleted={clearCompleted}
+        />
       </section>
     </section>
   );
