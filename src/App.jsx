@@ -10,21 +10,18 @@ function App() {
       id: 1,
       text: 'Completed task',
       completed: true,
-      editing: false,
       createdAt: new Date(),
     },
     {
       id: 2,
-      text: 'Editing task',
+      text: 'Active task',
       completed: false,
-      editing: true,
       createdAt: new Date(),
     },
     {
       id: 3,
-      text: 'Active task',
+      text: 'Another active task',
       completed: false,
-      editing: false,
       createdAt: new Date(),
     },
   ]);
@@ -34,101 +31,46 @@ function App() {
       id: Date.now(),
       text: text,
       completed: false,
-      editing: false,
       createdAt: new Date(),
     };
 
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      newTasks.push(tasks[i]);
-    }
-
-    newTasks.push(newTask);
-
-    setTasks(newTasks);
+    setTasks([...tasks, newTask]);
   }
 
   function deleteTask(id) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      if (tasks[i].id !== id) {
-        newTasks.push(tasks[i]);
-      }
-    }
+    const newTasks = tasks.filter(function (task) {
+      return task.id !== id;
+    });
 
     setTasks(newTasks);
   }
 
   function toggleTask(id) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      const task = tasks[i];
-
+    const newTasks = tasks.map(function (task) {
       if (task.id === id) {
-        const newTask = {
-          id: task.id,
-          text: task.text,
+        return {
+          ...task,
           completed: !task.completed,
-          editing: task.editing,
-          createdAt: task.createdAt,
         };
-
-        newTasks.push(newTask);
-      } else {
-        newTasks.push(task);
       }
-    }
 
-    setTasks(newTasks);
-  }
-
-  function startEditTask(id) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      const task = tasks[i];
-
-      if (task.id === id) {
-        const newTask = {
-          id: task.id,
-          text: task.text,
-          completed: task.completed,
-          editing: true,
-          createdAt: task.createdAt,
-        };
-
-        newTasks.push(newTask);
-      } else {
-        newTasks.push(task);
-      }
-    }
+      return task;
+    });
 
     setTasks(newTasks);
   }
 
   function saveTask(id, newText) {
-    const newTasks = [];
-
-    for (let i = 0; i < tasks.length; i++) {
-      const task = tasks[i];
-
+    const newTasks = tasks.map(function (task) {
       if (task.id === id) {
-        const newTask = {
-          id: task.id,
+        return {
+          ...task,
           text: newText,
-          completed: task.completed,
-          editing: false,
-          createdAt: task.createdAt,
         };
-
-        newTasks.push(newTask);
-      } else {
-        newTasks.push(task);
       }
-    }
+
+      return task;
+    });
 
     setTasks(newTasks);
   }
@@ -142,7 +84,6 @@ function App() {
           tasks={tasks}
           deleteTask={deleteTask}
           toggleTask={toggleTask}
-          startEditTask={startEditTask}
           saveTask={saveTask}
         />
 

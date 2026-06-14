@@ -1,17 +1,13 @@
 import { TasksFilter } from '../TasksFilter/TasksFilter';
 
 export function Footer({ tasks }) {
-  let activeTasksCount = 0;
-
-  for (let i = 0; i < tasks.length; i++) {
-    if (tasks[i].completed === false) {
-      activeTasksCount = activeTasksCount + 1;
-    }
-  }
+  const activeTasks = tasks.filter(function (task) {
+    return task.completed === false;
+  });
 
   return (
     <footer className="footer">
-      <span className="todo-count">{activeTasksCount} items left</span>
+      <span className="todo-count">{activeTasks.length} items left</span>
 
       <TasksFilter />
 

@@ -1,16 +1,31 @@
-export function TasksFilter() {
+export function TasksFilter({ filter, changeFilter }) {
   return (
     <ul className="filters">
       <li>
-        <button className="selected">All</button>
+        <button
+          className={filter === 'all' ? 'selected' : ''}
+          onClick={() => changeFilter('all')}
+        >
+          All
+        </button>
       </li>
 
       <li>
-        <button>Active</button>
+        <button
+          className={filter === 'active' ? 'selected' : ''}
+          onClick={() => changeFilter('active')}
+        >
+          Active
+        </button>
       </li>
 
       <li>
-        <button>Completed</button>
+        <button
+          className={filter === 'completed' ? 'selected' : ''}
+          onClick={() => changeFilter('completed')}
+        >
+          Completed
+        </button>
       </li>
     </ul>
   );

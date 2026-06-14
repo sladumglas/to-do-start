@@ -5,13 +5,12 @@ export function Task({
   id,
   text,
   completed,
-  editing,
   createdAt,
   deleteTask,
   toggleTask,
-  startEditTask,
   saveTask,
 }) {
+  const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(text);
 
   let taskClassName = '';
@@ -20,7 +19,7 @@ export function Task({
     taskClassName = 'completed';
   }
 
-  if (editing) {
+  if (isEditing) {
     taskClassName = 'editing';
   }
 
@@ -34,7 +33,7 @@ export function Task({
 
   function handleEdit() {
     setEditText(text);
-    startEditTask(id);
+    setIsEditing(true);
   }
 
   function handleChange(event) {
@@ -45,6 +44,7 @@ export function Task({
     if (event.key === 'Enter') {
       if (editText.trim() !== '') {
         saveTask(id, editText);
+        setIsEditing(false);
       }
     }
   }
