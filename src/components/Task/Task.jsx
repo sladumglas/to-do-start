@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import PropTypes from 'prop-types';
+import { formatDistanceToNow } from 'date-fns';
+import { ru } from 'date-fns/locale';
 
 export function Task({
   id,
@@ -61,11 +63,27 @@ export function Task({
 
         <label>
           <span className="description">{text}</span>
-          <span className="created">created {format(createdAt, 'HH:mm')}</span>
+          <span className="created">
+            создано{' '}
+            {formatDistanceToNow(createdAt, {
+              includeSeconds: true,
+              locale: ru,
+            })}{' '}
+            назад
+          </span>
         </label>
 
-        <button className="icon icon-edit" onClick={handleEdit}></button>
-        <button className="icon icon-destroy" onClick={handleDelete}></button>
+        <button
+          className="icon icon-edit"
+          type="button"
+          onClick={handleEdit}
+        ></button>
+
+        <button
+          className="icon icon-destroy"
+          type="button"
+          onClick={handleDelete}
+        ></button>
       </div>
 
       <input
@@ -78,3 +96,22 @@ export function Task({
     </li>
   );
 }
+
+Task.defaultProps = {
+  text: '',
+  completed: false,
+  createdAt: new Date(),
+  deleteTask: function () {},
+  toggleTask: function () {},
+  saveTask: function () {},
+};
+
+Task.propTypes = {
+  id: PropTypes.number.isRequired,
+  text: PropTypes.string,
+  completed: PropTypes.bool,
+  createdAt: PropTypes.instanceOf(Date),
+  deleteTask: PropTypes.func,
+  toggleTask: PropTypes.func,
+  saveTask: PropTypes.func,
+};

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PropTypes from 'prop-types';
 
 export function NewTaskForm({ addTask }) {
   const [text, setText] = useState('');
@@ -31,3 +32,11 @@ export function NewTaskForm({ addTask }) {
     </header>
   );
 }
+
+NewTaskForm.defaultProps = {
+  addTask: function () {},
+};
+
+NewTaskForm.propTypes = {
+  addTask: PropTypes.func,
+};
